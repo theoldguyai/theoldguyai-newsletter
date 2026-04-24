@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Old Guy AI — AI Tools for Solopreneurs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --gold:          #f0c040;
+            --gold-dim:      #b8900a;
+            --orange:        #ff6600;
+            --orange-bright: #ff9500;
+            --orange-dark:   #cc4400;
+            --neon-pink:     #ff6ec7;
+            --electric-blue: #00bfff;
+            --bg-card:       rgba(14, 5, 0, 0.92);
+            --text:          #f0e8d8;
+            --text-dim:      #7a6858;
+            --border:        rgba(255, 102, 0, 0.18);
+            --border-pink:   rgba(255, 110, 199, 0.22);
+            --border-gold:   rgba(240, 192, 64, 0.32);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: linear-gradient(160deg, #000000 0%, #080200 35%, #110400 65%, #090100 100%);
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 100, 0, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 100, 0, 0.035) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(ellipse, rgba(255, 90, 0, 0.07) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: relative;
+            z-index: 2;
+            border-bottom: 1px solid var(--border-pink);
+        }
+
+        .nav-inner {
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 1.4rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: var(--gold);
+            text-shadow: 0 0 14px rgba(240, 192, 64, 0.55);
+        }
+
+        .brand .bolt { color: var(--neon-pink); text-shadow: 0 0 10px rgba(255, 110, 199, 0.6); }
+
+        .nav-tag {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border: 1px solid var(--border-pink);
+            padding: 0.25rem 0.7rem;
+            border-radius: 2px;
+        }
+
+        /* ── MAIN CONTENT ── */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 110, 199, 0.4);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            box-shadow:
+                0 0 40px rgba(255, 110, 199, 0.12),
+                0 0 80px rgba(255, 110, 199, 0.05),
+                inset 0 0 50px rgba(255, 110, 199, 0.018);
+            position: relative;
+            animation: fade-in 0.6s ease forwards;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Lightning bolt decoration */
+        .card::before {
+            content: '⚡';
+            display: block;
+            font-size: 3.5rem;
+            margin-bottom: 1.25rem;
+            filter: drop-shadow(0 0 12px rgba(240, 192, 64, 0.75));
+            animation: bolt-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes bolt-pulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(240,192,64,0.6)); }
+            50%       { filter: drop-shadow(0 0 24px rgba(240,192,64,0.95)); }
+        }
+
+        .tag {
+            display: inline-block;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.62rem;
+            font-weight: 600;
+            letter-spacing: 0.32em;
+            color: var(--electric-blue);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            padding: 0.38rem 1rem;
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            border-radius: 2px;
+            background: rgba(0, 191, 255, 0.05);
+            text-shadow: 0 0 10px rgba(0, 191, 255, 0.4);
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--gold);
+            text-shadow:
+                0 0 22px rgba(240, 192, 64, 0.5),
+                0 0 50px rgba(240, 192, 64, 0.2);
+            margin-bottom: 0.4rem;
+        }
+
+        .name-highlight {
+            color: var(--neon-pink);
+            text-shadow: 0 0 18px rgba(255, 110, 199, 0.6);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-family: 'Orbitron', monospace;
+            font-weight: 400;
+            margin-bottom: 1.75rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-pink), transparent);
+            margin: 1.75rem 0;
+        }
+
+        .message {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--text);
+            opacity: 0.88;
+            margin-bottom: 1.5rem;
+        }
+
+        .message.existing {
+            color: var(--gold-dim);
+            font-style: italic;
+        }
+
+        .what-next {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-pink);
+            border-radius: 3px;
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            margin-bottom: 1.75rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .what-next:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 14px rgba(255, 110, 199, 0.2);
+        }
+
+        .what-next-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            color: var(--electric-blue);
+            text-transform: uppercase;
+            margin-bottom: 0.85rem;
+            text-shadow: 0 0 10px rgba(0, 191, 255, 0.4);
+        }
+
+        .what-next ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .what-next li {
+            font-size: 0.875rem;
+            color: var(--text);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            line-height: 1.45;
+        }
+
+        .what-next li .dot {
+            color: var(--gold);
+            text-shadow: 0 0 8px rgba(240, 192, 64, 0.5);
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 0.05em;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            text-decoration: none;
+            letter-spacing: 0.08em;
+            transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-pink);
+            border-radius: 3px;
+        }
+
+        .back-link:hover {
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 12px rgba(255, 110, 199, 0.25);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border-pink);
+            padding: 1.5rem 0;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-brand {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--gold-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+            opacity: 0.65;
+        }
+
+        .footer-copy {
+            font-size: 0.7rem;
+            color: var(--neon-pink);
+            text-shadow: 0 0 8px rgba(255, 110, 199, 0.55);
+        }
+
+        @media (max-width: 580px) {
+            .card { padding: 2rem 1.25rem; }
+        }
+
+        /* ── NEON CYCLE ── */
+        @keyframes neonCycle {
+            0%   { color: #ff6ec7; text-shadow: 0 0 8px #ff6ec7, 0 0 20px rgba(255,110,199,0.45); }
+            25%  { color: #00bfff; text-shadow: 0 0 8px #00bfff, 0 0 20px rgba(0,191,255,0.45); }
+            50%  { color: #ff6600; text-shadow: 0 0 8px #ff6600, 0 0 20px rgba(255,102,0,0.45); }
+            75%  { color: #f0c040; text-shadow: 0 0 8px #f0c040, 0 0 20px rgba(240,192,64,0.45); }
+            100% { color: #ff6ec7; text-shadow: 0 0 8px #ff6ec7, 0 0 20px rgba(255,110,199,0.45); }
+        }
+
+        /* neonCycle — section/card titles and nav-tag only */
+        .nav-tag,
+        .what-next-title {
+            animation: neonCycle 5s linear infinite;
+        }
+
+        /* Static white/light-gray body text */
+        .subtitle     { color: #e0e0e0; }
+        .message      { color: #ffffff; }
+        .what-next li { color: #ffffff; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-inner">
+        <div class="brand">The Old Guy AI <span class="bolt">&#9889;</span></div>
+        <div class="nav-tag">Est. 2025</div>
+    </div>
+</nav>
+
+<main>
+    <div class="card">
+        <div class="tag">Transmission received</div>
+
+        {% if existing %}
+        <h1>Already on board,<br><span class="name-highlight">{{ name }}!</span></h1>
+        <div class="subtitle">You're already in the loop</div>
+        <div class="divider"></div>
+        <p class="message existing">
+            Looks like that email address is already subscribed — great taste!
+            Check your inbox for our latest issue.
+        </p>
+        {% else %}
+        <h1>Welcome aboard,<br><span class="name-highlight">{{ name }}!</span></h1>
+        <div class="subtitle">You're cleared for takeoff</div>
+        <div class="divider"></div>
+        <p class="message">
+            You're now part of a growing crew of solopreneurs using AI to
+            move faster, work smarter, and build bigger. Your first issue
+            is on its way.
+        </p>
+        {% endif %}
+
+        <div class="what-next">
+            <div class="what-next-title">What happens next</div>
+            <ul>
+                <li><span class="dot">&#10003;</span> Check your inbox for a welcome email</li>
+                <li><span class="dot">&#10003;</span> Add us to your contacts so we don't land in spam</li>
+                <li><span class="dot">&#10003;</span> Your first issue arrives on the next send date</li>
+                <li><span class="dot">&#10003;</span> Share with a fellow solopreneur &mdash; the more the merrier</li>
+            </ul>
+        </div>
+
+        <a href="/" class="back-link">&larr; Back to Home</a>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="footer-copy">The Old Guy AI &copy; 2026 | Powered by Overhill Valley Digital Ventures | All rights reserved.</div>
+    </div>
+</footer>
+
+</body>
+</html>

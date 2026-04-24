@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful | AI Tools for Solopreneurs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --gold: #f0c040; --gold-dim: #b8900a; --neon-pink: #ff6ec7;
+            --electric-blue: #00bfff; --bg-card: rgba(14,5,0,0.92);
+            --text: #f0e8d8; --text-dim: #7a6858;
+            --border-pink: rgba(255,110,199,0.22); --border-gold: rgba(240,192,64,0.32);
+        }
+        body {
+            background: linear-gradient(160deg,#000 0%,#080200 35%,#110400 65%,#090100 100%);
+            min-height: 100vh; font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text); display: flex; flex-direction: column; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image: linear-gradient(rgba(255,100,0,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,100,0,0.035) 1px, transparent 1px);
+            background-size: 60px 60px; pointer-events: none; z-index: 0;
+        }
+        nav { border-bottom: 1px solid var(--border-pink); position: relative; z-index: 2; }
+        .nav-inner { max-width: 920px; margin: 0 auto; padding: 1.4rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between; }
+        .brand { font-family: 'Orbitron', monospace; font-size: 0.82rem; font-weight: 700;
+            letter-spacing: 0.18em; color: var(--gold); text-shadow: 0 0 14px rgba(240,192,64,0.55); }
+        .brand .bolt { color: var(--neon-pink); }
+        .nav-tag { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.12em; color: var(--text-dim);
+            text-transform: uppercase; border: 1px solid var(--border-pink); padding: 0.25rem 0.7rem; border-radius: 2px; }
+        main { flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 4rem 1.5rem; position: relative; z-index: 1; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 4px; padding: 3rem 2.5rem; max-width: 560px; width: 100%;
+            text-align: center;
+            box-shadow: 0 0 0 1px rgba(240,192,64,0.3), 0 0 40px rgba(240,192,64,0.18),
+                0 0 80px rgba(240,192,64,0.08);
+            animation: fade-in 0.6s ease forwards;
+        }
+        @keyframes fade-in { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+        .card::before {
+            content: '⚡'; display: block; font-size: 3.5rem; margin-bottom: 1.25rem;
+            filter: drop-shadow(0 0 12px rgba(240,192,64,0.75));
+            animation: bolt-pulse 2s ease-in-out infinite;
+        }
+        @keyframes bolt-pulse {
+            0%,100% { filter: drop-shadow(0 0 10px rgba(240,192,64,0.6)); }
+            50% { filter: drop-shadow(0 0 24px rgba(240,192,64,0.95)); }
+        }
+        .tag { display: inline-block; font-family: 'Orbitron', monospace; font-size: 0.62rem;
+            font-weight: 600; letter-spacing: 0.32em; color: var(--electric-blue); text-transform: uppercase;
+            margin-bottom: 1rem; padding: 0.38rem 1rem; border: 1px solid rgba(0,191,255,0.3);
+            border-radius: 2px; background: rgba(0,191,255,0.05); text-shadow: 0 0 10px rgba(0,191,255,0.4); }
+        h1 { font-family: 'Orbitron', monospace; font-size: clamp(1.6rem,5vw,2.4rem); font-weight: 900;
+            color: var(--gold); text-shadow: 0 0 22px rgba(240,192,64,0.5); margin-bottom: 0.4rem; }
+        .name-highlight { color: var(--neon-pink); text-shadow: 0 0 18px rgba(255,110,199,0.6); }
+        .tier-badge {
+            display: inline-block; margin: 0.75rem 0 1.5rem;
+            font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em;
+            text-transform: uppercase; padding: 0.35rem 1.1rem; border-radius: 2px;
+            background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+            color: #000; box-shadow: 0 0 16px rgba(240,192,64,0.5);
+        }
+        .divider { height: 1px; background: linear-gradient(90deg,transparent,var(--border-pink),transparent); margin: 1.5rem 0; }
+        .message { font-size: 1rem; line-height: 1.75; color: #fff; opacity: 0.9; margin-bottom: 1.5rem; }
+        .what-next { background: rgba(0,0,0,0.35); border: 1px solid var(--border-pink); border-radius: 3px;
+            padding: 1.25rem 1.5rem; text-align: left; margin-bottom: 1.75rem; }
+        .what-next-title { font-family: 'Orbitron', monospace; font-size: 0.62rem; font-weight: 700;
+            letter-spacing: 0.25em; color: var(--electric-blue); text-transform: uppercase; margin-bottom: 0.85rem; }
+        .what-next ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+        .what-next li { font-size: 0.875rem; color: #fff; display: flex; align-items: flex-start; gap: 0.65rem; }
+        .dot { color: var(--gold); font-weight: 700; flex-shrink: 0; }
+        .back-link { display: inline-block; color: var(--text-dim); font-size: 0.82rem; text-decoration: none;
+            letter-spacing: 0.08em; padding: 0.5rem 1rem; border: 1px solid var(--border-pink); border-radius: 3px;
+            transition: color 0.2s, border-color 0.2s; }
+        .back-link:hover { color: var(--neon-pink); border-color: var(--neon-pink); }
+        footer { border-top: 1px solid var(--border-pink); padding: 1.5rem 0; text-align: center; z-index: 1; position: relative; }
+        .footer-brand { font-family: 'Orbitron', monospace; font-size: 0.65rem; font-weight: 600;
+            color: var(--gold-dim); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.4rem; opacity: 0.65; }
+        .footer-copy { font-size: 0.7rem; color: var(--text-dim); opacity: 0.55; }
+        @media (max-width: 580px) { .card { padding: 2rem 1.25rem; } }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-inner">
+        <div class="brand">OVDV <span class="bolt">&#9889;</span> NEWSLETTER</div>
+        <div class="nav-tag">Est. 2025</div>
+    </div>
+</nav>
+<main>
+    <div class="card">
+        <div class="tag">Payment confirmed</div>
+        <h1>Welcome aboard,<br><span class="name-highlight">{{ name }}!</span></h1>
+        {% if tier %}
+        <div class="tier-badge">
+            {% if tier == 'founding' %}Founding Member{% else %}Pro{% endif %}
+            &mdash; ${% if tier == 'founding' %}7{% else %}9{% endif %}/mo
+        </div>
+        {% endif %}
+        <div class="divider"></div>
+        <p class="message">
+            Your payment was successful. You're now a
+            <strong>{% if tier == 'founding' %}Founding Member{% else %}Pro subscriber{% endif %}</strong>
+            of AI Tools for Solopreneurs. Every issue from here on delivers the full deep-dive experience.
+        </p>
+        <div class="what-next">
+            <div class="what-next-title">What happens next</div>
+            <ul>
+                <li><span class="dot">&#10003;</span> Check your inbox for a payment receipt from Stripe</li>
+                <li><span class="dot">&#10003;</span> Your
+                    {% if tier == 'founding' %}Founding Member{% else %}Pro{% endif %}
+                    access is active immediately</li>
+                <li><span class="dot">&#10003;</span> Your first full issue arrives on the next send date</li>
+                <li><span class="dot">&#10003;</span> Manage or cancel your subscription via the Stripe portal</li>
+            </ul>
+        </div>
+        <a href="/" class="back-link">&larr; Back to Home</a>
+    </div>
+</main>
+<footer>
+    <div class="footer-brand">Overhill Valley Digital Ventures</div>
+    <div class="footer-copy">&copy; 2026 Overhill Valley Digital Ventures. All rights reserved.</div>
+</footer>
+</body>
+</html>

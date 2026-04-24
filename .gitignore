@@ -1,0 +1,19 @@
+# Secrets & keys
+api_key.txt
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Data & logs (local filesystem only)
+subscribers.csv
+stripe_transactions.log
+*.log
