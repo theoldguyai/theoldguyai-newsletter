@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, date
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 import stripe
 from flask import Flask, request, redirect, url_for, render_template
@@ -83,6 +84,66 @@ def get_price_id(tier: str) -> str:
     _save_stripe_config(config)
     log_transaction(f"SETUP | Created {tier} price {price.id}")
     return price.id
+
+
+# ── Beehiiv setup ─────────────────────────────────────────────────────────────
+
+_API_KEYS_FILE = "/home/theoldguyai/scripts/api_key.txt"
+
+
+def _load_api_keys() -> dict:
+    keys: dict = {}
+    if os.path.exists(_API_KEYS_FILE):
+        with open(_API_KEYS_FILE) as f:
+            for line in f:
+                line = line.strip()
+                if "=" in line and not line.startswith("#"):
+                    k, _, v = line.partition("=")
+                    keys[k.strip()] = v.strip()
+    return keys
+
+
+_API_KEYS = _load_api_keys()
+BEEHIIV_API_KEY = _API_KEYS.get("BEEHIIV_API_KEY", "")
+BEEHIIV_PUBLICATION_ID = _API_KEYS.get("BEEHIIV_PUBLICATION_ID", "")
+
+_BEEHIIV_TIER_MAP = {"free": "free", "pro": "premium", "founding": "premium"}
+
+
+def sync_to_beehiiv(name: str, email: str, tier: str) -> bool:
+    """Add or update a subscriber in Beehiiv. Returns True on success."""
+    if not BEEHIIV_API_KEY or not BEEHIIV_PUBLICATION_ID:
+        log_transaction("BEEHIIV_SKIP | API key or publication ID not configured")
+        return False
+
+    beehiiv_tier = _BEEHIIV_TIER_MAP.get(tier, "free")
+    url = f"https://api.beehiiv.com/v2/publications/{BEEHIIV_PUBLICATION_ID}/subscriptions"
+    try:
+        resp = requests.post(
+            url,
+            json={
+                "email": email,
+                "tier": beehiiv_tier,
+                "reactivate_existing": True,
+                "send_welcome_email": False,
+                "utm_source": "signup_form",
+            },
+            headers={
+                "Authorization": f"Bearer {BEEHIIV_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            timeout=10,
+        )
+        if resp.status_code in (200, 201):
+            log_transaction(f"BEEHIIV_SYNC | {tier} -> {beehiiv_tier} | {email} | ok")
+            return True
+        log_transaction(
+            f"BEEHIIV_ERROR | {email} | HTTP {resp.status_code} | {resp.text[:300]}"
+        )
+        return False
+    except Exception as e:
+        log_transaction(f"BEEHIIV_ERROR | {email} | {e}")
+        return False
 
 
 # ── Transaction logging ────────────────────────────────────────────────────────
@@ -201,6 +262,7 @@ def signup():
     already_subscribed = email_exists(email)
     if not already_subscribed:
         add_subscriber(name, email, tier)
+    sync_to_beehiiv(name, email, tier)
 
     first_name = name.split()[0]
     return redirect(url_for("thankyou", name=first_name, existing="1" if already_subscribed else "0"))
@@ -317,6 +379,7 @@ def _on_checkout_completed(session: dict) -> None:
 
     status = upsert_subscriber(name, email, tier)
     log_transaction(f"PAYMENT_SUCCESS | {tier} | {email} | ${amount/100:.2f} | {sid} | subscriber={status}")
+    sync_to_beehiiv(name, email, tier)
     record_jennifer_revenue(amount, tier, email, f"session={sid}")
 
 
@@ -353,6 +416,37 @@ def _on_subscription_cancelled(subscription: dict) -> None:
             log_transaction(f"TIER_DOWNGRADED | {email} | {tier} -> free")
     except Exception as e:
         log_transaction(f"ERROR | subscription cancel handler: {e}")
+
+
+# ── eBay OAuth Callback ────────────────────────────────────────────────────────
+
+@app.route("/ebay/callback", methods=["GET"])
+def ebay_callback():
+    """Receives eBay OAuth authorization code and displays it for manual capture."""
+    code = request.args.get("code", "")
+    expires_in = request.args.get("expires_in", "")
+    full_url = request.url
+    # Log it
+    log_transaction(f"EBAY_CALLBACK | code={code[:40]}... | expires_in={expires_in} | url={full_url}")
+    if code:
+        return f"""
+        <html><body style="font-family:monospace;padding:20px;background:#1a1a1a;color:#00ff00;">
+        <h2 style="color:#ffcc00;">✅ eBay OAuth Code Received!</h2>
+        <p><b>Code (first 40 chars):</b> {code[:40]}...</p>
+        <p><b>Expires in:</b> {expires_in} seconds — ACT FAST!</p>
+        <hr/>
+        <p><b>Full URL (copy this entire line):</b></p>
+        <textarea rows="4" style="width:100%;background:#000;color:#0f0;font-size:12px;">{full_url}</textarea>
+        <p style="color:#ff6666;">⚠️ Screenshot this page NOW — code expires in ~5 minutes!</p>
+        </body></html>
+        """, 200
+    return "<html><body><h2>No code received</h2><p>Check the URL parameters.</p></body></html>", 400
+
+
+@app.route("/ebay/account-deletion", methods=["GET", "POST"])
+def ebay_account_deletion():
+    """eBay Marketplace Account Deletion notification endpoint (compliance)."""
+    return "", 200
 
 
 if __name__ == "__main__":
