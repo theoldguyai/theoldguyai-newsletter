@@ -449,6 +449,34 @@ def ebay_account_deletion():
     return "", 200
 
 
+@app.route("/privacy", methods=["GET"])
+def privacy():
+    """Privacy policy page (required for eBay developer app registration)."""
+    return """<!DOCTYPE html>
+<html><head><title>Privacy Policy — OVDV</title>
+<style>body{font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 20px;color:#333;}
+h1{color:#1a1a2e;}h2{color:#444;margin-top:30px;}p{line-height:1.7;}</style>
+</head><body>
+<h1>Privacy Policy</h1>
+<p><strong>Overhill Valley Digital Ventures (OVDV)</strong> — Last updated: May 2026</p>
+
+<h2>What We Collect</h2>
+<p>We collect only the information necessary to process orders and provide our services. This includes order details, shipping addresses, and contact information provided during checkout. We do not collect or store eBay buyer personal data beyond what is required to fulfill a transaction.</p>
+
+<h2>How We Use Your Information</h2>
+<p>Information collected is used solely to fulfill orders, communicate shipping status, and comply with legal obligations. We do not sell, rent, or share your personal information with third parties except as required to fulfill your order (e.g., shipping carriers).</p>
+
+<h2>eBay Data</h2>
+<p>We do not persist eBay user data. Order information is used only for fulfillment and is not retained beyond the period required for transaction completion.</p>
+
+<h2>Data Security</h2>
+<p>We use industry-standard security measures to protect your information. All data transmissions are encrypted via HTTPS.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy? Email us at <a href="mailto:theoldguyai@gmail.com">theoldguyai@gmail.com</a></p>
+</body></html>""", 200
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8090))
     app.run(host="0.0.0.0", port=port, debug=False)
