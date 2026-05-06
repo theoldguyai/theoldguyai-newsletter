@@ -422,25 +422,67 @@ def _on_subscription_cancelled(subscription: dict) -> None:
 
 @app.route("/ebay/callback", methods=["GET"])
 def ebay_callback():
-    """Receives eBay OAuth authorization code and displays it for manual capture."""
+    """Receives eBay OAuth authorization code and AUTO-EXCHANGES it for tokens."""
+    import base64, urllib.parse, json as _json
     code = request.args.get("code", "")
-    expires_in = request.args.get("expires_in", "")
+    expires_in = request.args.get("expires_in", "299")
     full_url = request.url
-    # Log it
-    log_transaction(f"EBAY_CALLBACK | code={code[:40]}... | expires_in={expires_in} | url={full_url}")
-    if code:
-        return f"""
-        <html><body style="font-family:monospace;padding:20px;background:#1a1a1a;color:#00ff00;">
-        <h2 style="color:#ffcc00;">✅ eBay OAuth Code Received!</h2>
-        <p><b>Code (first 40 chars):</b> {code[:40]}...</p>
-        <p><b>Expires in:</b> {expires_in} seconds — ACT FAST!</p>
-        <hr/>
-        <p><b>Full URL (copy this entire line):</b></p>
-        <textarea rows="4" style="width:100%;background:#000;color:#0f0;font-size:12px;">{full_url}</textarea>
-        <p style="color:#ff6666;">⚠️ Screenshot this page NOW — code expires in ~5 minutes!</p>
-        </body></html>
-        """, 200
-    return "<html><body><h2>No code received</h2><p>Check the URL parameters.</p></body></html>", 400
+    log_transaction(f"EBAY_CALLBACK | code={code[:40]}... | expires_in={expires_in}")
+
+    if not code:
+        return "<html><body><h2>No code received</h2></body></html>", 400
+
+    # --- AUTO-EXCHANGE: swap code for tokens immediately on the server ---
+    CLIENT_ID     = os.environ.get("EBAY_PROD_APP_ID", "")
+    CLIENT_SECRET = os.environ.get("EBAY_PROD_CERT_ID", "")
+    RUNAME        = os.environ.get("EBAY_PROD_RUNAME", "")
+    API_KEY_FILE  = "/home/theoldguyai/scripts/api_key.txt"
+
+    exchange_result = "⏳ Exchanging..."
+    try:
+        import requests as _req, re as _re
+        creds = base64.b64encode(f"{CLIENT_ID}:{CLIENT_SECRET}".encode()).decode()
+        decoded_code = urllib.parse.unquote(code)
+        resp = _req.post(
+            "https://api.ebay.com/identity/v1/oauth2/token",
+            headers={"Authorization": f"Basic {creds}", "Content-Type": "application/x-www-form-urlencoded"},
+            data={"grant_type": "authorization_code", "code": decoded_code, "redirect_uri": RUNAME},
+            timeout=15
+        )
+        data = resp.json()
+        if "access_token" in data:
+            token   = data["access_token"]
+            refresh = data.get("refresh_token", "")
+            refresh_days = data.get("refresh_token_expires_in", 0) // 86400
+            # Save to api_key.txt
+            with open(API_KEY_FILE) as f:
+                kc = f.read()
+            kc = _re.sub(r'^EBAY_PROD_USER_TOKEN=.*$', f'EBAY_PROD_USER_TOKEN={token}', kc, flags=_re.MULTILINE)
+            if 'EBAY_PROD_REFRESH_TOKEN=' in kc:
+                kc = _re.sub(r'^EBAY_PROD_REFRESH_TOKEN=.*$', f'EBAY_PROD_REFRESH_TOKEN={refresh}', kc, flags=_re.MULTILINE)
+            else:
+                kc += f'\nEBAY_PROD_REFRESH_TOKEN={refresh}\n'
+            with open(API_KEY_FILE, "w") as f:
+                f.write(kc)
+            log_transaction(f"EBAY_TOKEN_SAVED | access={len(token)}chars | refresh_valid={refresh_days}days")
+            exchange_result = f"✅ SUCCESS! Tokens saved automatically.<br>Access token: {len(token)} chars (2h)<br>Refresh token: valid {refresh_days} days — auto-renews forever!"
+        else:
+            exchange_result = f"❌ Exchange failed: {data}"
+    except Exception as e:
+        exchange_result = f"❌ Error: {e}"
+
+    return f"""
+    <html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+    <body style="font-family:monospace;padding:20px;background:#0a0a0a;color:#00ff00;">
+    <h2 style="color:#ffcc00;">✅ eBay OAuth Code Received!</h2>
+    <p><b>Code:</b> {code[:50]}...</p>
+    <hr/>
+    <h3 style="color:#00ffcc;">Auto-Exchange Result:</h3>
+    <p style="font-size:16px;">{exchange_result}</p>
+    <hr/>
+    <p style="color:#888;">You can close this page. The pipeline is ready.</p>
+    </body></html>
+    """, 200
 
 
 @app.route("/ebay/account-deletion", methods=["GET", "POST"])
